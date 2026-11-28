@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITAM 사용자 매뉴얼 — 자산구성</title>
+<style>
+:root{
+  --bg:#f6f6f4; --panel:#fff; --line:#e6e4df; --line2:#efeeea;
+  --ink:#1d1d1f; --ink2:#4a4a50; --muted:#86868c;
+  --accent:#5b2a86; --accent-soft:#f1eaf8; --accent-ink:#4a1f70;
+  --mark:#e0452b; --ok:#1f9d63; --warn:#c77a05;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.6 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:280px 1fr;grid-template-rows:60px 1fr;height:100vh}
+.hint{position:fixed;top:72px;right:20px;z-index:50;width:max-content;max-width:calc(100vw - 40px);background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:12px 36px 12px 16px;font-size:13px;color:var(--ink2);animation:hintIn .25s ease-out}
+.hint h5{margin:0 0 6px;font-size:13.5px;color:var(--ink)}
+.hint ul{margin:0;padding-left:16px}
+.hint li{margin:3px 0;line-height:1.55}
+.hint kbd{display:inline-block;min-width:18px;text-align:center;font:11px/1.5 inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--line2);padding:0 3px;margin:0 1px;color:var(--ink)}
+.hint-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;background:none;border-radius:6px;font-size:18px;line-height:1;color:var(--muted);cursor:pointer}
+.hint-x:hover{background:var(--line2);color:var(--ink)}
+@keyframes hintIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.top{grid-column:1/3;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap}
+.brand .logo{height:22px;width:auto;display:block}
+.brand small{font-weight:500;color:var(--muted);font-size:13px}
+.top .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 12px;width:260px;background:#fff}
+.search input{border:0;outline:0;flex:1;font:inherit;min-width:0}
+.search svg{width:15px;height:15px;color:var(--muted)}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.tbtn svg{width:15px;height:15px}
+
+.toc{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:16px 12px 40px}
+.toc h6{margin:4px 10px 8px;font-size:12px;color:var(--muted);font-weight:600}
+.toc .grp{margin:14px 10px 6px;font-weight:700;font-size:13px;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
+.toc .grp.off{color:#b7b6bb}
+.toc .grp .tag{font-size:11px;font-weight:500;color:#b7b6bb;border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.toc a{display:block;text-decoration:none;color:var(--ink2);padding:6px 10px;border-radius:8px;margin:1px 0;font-size:13.5px}
+.toc a:hover{background:var(--line2)}
+.toc a.l1{font-weight:600;color:var(--ink);padding-left:24px}
+.toc a.l2{padding-left:40px}
+.toc a.l3{padding-left:54px;font-size:12.5px;color:var(--muted)}
+.toc a.l3::before{content:"· "}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.toc a.hide{display:none}
+
+.main{overflow:auto;padding:22px 28px}
+.page{display:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px 16px;max-width:1500px;margin:0 auto}
+.page.on{display:block}
+
+/* ---------- page content ---------- */
+.crumb{font-size:12px;color:var(--muted)}
+.ttl{display:flex;align-items:center;gap:10px;margin:0 0 4px;flex-wrap:wrap}
+.ttl h1{font-size:22px;margin:0;letter-spacing:-.3px;font-weight:700}
+.ttl .no{font-size:22px;line-height:1.3;color:var(--accent);font-weight:700;letter-spacing:-.3px}
+.lead{color:var(--ink2);font-size:16px;margin:2px 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.body{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(290px,1fr);gap:22px;align-items:start}
+
+.shot{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafafa}
+.shot img{display:block;width:100%;height:auto}
+.mk{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--mark);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 2px 6px rgba(0,0,0,.25)}
+.cap{font-size:12px;color:var(--muted);margin-top:6px}
+
+.desc h3{font-size:17px;margin:0 0 6px;display:flex;gap:6px}
+.desc h3 + *{margin-top:0}
+.desc section{margin-bottom:16px}
+.path{background:var(--line2);border-radius:8px;padding:8px 12px;font-size:15px;color:var(--ink2)}
+.path b{color:var(--ink)}
+ol.items{list-style:none;margin:0;padding:0}
+ol.items li{display:grid;grid-template-columns:24px 1fr;gap:8px;margin:0 0 8px;font-size:15px;color:var(--ink2)}
+ol.items li .n{width:20px;height:20px;border-radius:50%;background:var(--mark);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+ol.items li b{color:var(--ink)}
+ol.steps{margin:0;padding-left:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding-left:24px;margin:0 0 6px;font-size:15px;color:var(--ink2)}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:5px;background:var(--accent-soft);color:var(--accent-ink);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tip{border-left:3px solid var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink2)}
+.tip b{color:var(--accent-ink)}
+.chip{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:1px 2px;background:#fff;color:var(--ink2);white-space:nowrap}
+.btnx{display:inline-block;font-size:13.5px;border:1px solid #cfcdc7;border-radius:6px;padding:0 6px;background:#fff;color:var(--ink);white-space:nowrap}
+
+.pager{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:18px;padding-top:12px;font-size:13px;color:var(--muted)}
+.pager button{border:0;background:none;color:var(--ink2);padding:4px 0}
+.pager button:hover{color:var(--accent)}
+.pager button[disabled]{visibility:hidden}
+.pager .pn{font-variant-numeric:tabular-nums}
+
+/* cover / overview */
+.cover{min-height:calc(100vh - 140px);display:flex;flex-direction:column;justify-content:center;padding:40px 60px !important}
+.cover .k{color:var(--accent);font-weight:700;letter-spacing:.5px}
+.cover h1{font-size:42px;margin:8px 0 6px;letter-spacing:-1px}
+.cover p{color:var(--ink2);font-size:16px;margin:0}
+.cover .meta{margin-top:40px;display:grid;grid-template-columns:repeat(3,auto);gap:6px 40px;justify-content:start;font-size:13px;color:var(--muted)}
+.cover .meta b{color:var(--ink);font-weight:600;display:block}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.flow span{border:1px solid var(--line);border-radius:8px;padding:5px 12px;background:#fff;font-size:14.5px}
+.flow span.cur{background:var(--accent);color:#fff;border-color:var(--accent)}
+.flow i{color:var(--muted);font-style:normal}
+table.mt{border-collapse:collapse;width:100%;font-size:14.5px}
+table.mt th,table.mt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.mt th{background:var(--line2);font-weight:600;color:var(--ink)}
+table.mt td:first-child{white-space:nowrap;font-weight:600;color:var(--ink)}
+table.mt td:nth-child(3){color:var(--accent-ink);white-space:nowrap}
+.ov-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.ov-card h4{margin:0 0 10px;font-size:17px}
+.ov-note{font-size:14px;color:var(--muted);margin-top:8px}
+.toc a.grp-link{display:flex;align-items:center;justify-content:space-between;margin:14px 0 4px;font-weight:700;font-size:15px;color:var(--ink)}
+.toc a.grp-link .tag{font-size:11px;font-weight:500;color:var(--accent);border:1px solid var(--accent-soft);background:var(--accent-soft);border-radius:999px;padding:0 7px}
+.toc a.grp-link.on{background:var(--accent-soft);color:var(--accent-ink)}
+
+
+/* 기능 안 화면 넘기기 */
+.subnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 0 auto}
+.subnav .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;color:var(--ink2)}
+.subnav .tab.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.subnav .arr{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;line-height:1;color:var(--ink2)}
+.subnav .arr:hover:not([disabled]),.subnav .tab:hover:not(.on){border-color:var(--accent);color:var(--accent)}
+.subnav .arr[disabled]{opacity:.35;cursor:default}
+.subnav .cnt{margin-left:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.side{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(29,29,31,.62);color:#fff;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center}
+.side:hover{background:var(--accent)}
+.side.prev{left:10px}.side.next{right:10px}
+.side[disabled]{display:none}
+.toc a{cursor:pointer}
+.toc a:focus,.toc a:focus-visible{outline:none}
+@media print{ .subnav .arr,.side{display:none !important} .subnav .tab{display:none} .subnav .tab.on{display:inline-block}
+}
+
+/* ---------- print: A4 가로, 한 페이지씩 ---------- */
+@page{size:A4 landscape;margin:9mm 10mm}
+@media screen{ .main .page.print-only{display:none !important} }
+.pcover,.pdiv{--pc:var(--accent)}
+.page.pcover{display:flex !important;flex-direction:column;justify-content:space-between}
+.pcover .pc-band{height:7mm;background:var(--accent);border-radius:2mm}
+.pcover .pc-main{padding:0 14mm}
+.pcover .pc-k{color:var(--accent);font-weight:700;letter-spacing:2px;font-size:11pt}
+.pcover h1{font-size:38pt;margin:3mm 0 2mm;letter-spacing:-1px}
+.pcover .pc-sub{font-size:14pt;color:var(--ink2);margin:0 0 14mm}
+.pcover .pc-toc{width:120mm;border-top:1.5pt solid var(--ink)}
+.pcover .pc-toc div,.pdiv .pd-row{display:flex;align-items:baseline;gap:3mm;padding:2.6mm 0;border-bottom:.5pt solid var(--line);font-size:13pt}
+.pcover .pc-no{color:var(--accent);font-weight:700;width:10mm}
+.pc-dot{flex:1;border-bottom:1pt dotted #c9c7c2;transform:translateY(-1mm)}
+.pcover .pc-pg{color:var(--muted);font-variant-numeric:tabular-nums}
+.pcover .pc-meta{display:flex;align-items:flex-end;gap:16mm;padding:0 14mm 4mm;font-size:10pt;color:var(--muted)}
+.pcover .pc-logo{height:13mm;width:auto;margin-left:auto}
+.pcover .pc-meta b{display:block;color:var(--ink);font-weight:600}
+.page.pdiv{display:grid !important;grid-template-columns:1fr 1fr;gap:14mm;align-items:center}
+.pdiv .pd-left{background:var(--accent);color:#fff;height:100%;border-radius:3mm;padding:0 14mm;display:flex;flex-direction:column;justify-content:center}
+.pdiv .pd-no{font-size:64pt;font-weight:800;line-height:1;opacity:.55;letter-spacing:-2px}
+.pdiv h1{font-size:34pt;margin:4mm 0 3mm;letter-spacing:-1px}
+.pdiv .pd-left p{font-size:13pt;margin:0;opacity:.9}
+.pdiv .pd-right{padding-right:8mm}
+.pdiv .pd-right h4{font-size:11pt;color:var(--muted);margin:0 0 2mm;font-weight:600;letter-spacing:.5px;border-bottom:1.5pt solid var(--ink);padding-bottom:2mm}
+.pdiv .pd-row{font-size:11.5pt;padding:2mm 0}
+.pdiv .pd-row span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.pdiv .pd-row.l0,.pdiv .pd-row.l1{font-weight:600}
+.pdiv .pd-row.l2{padding-left:7mm;color:var(--ink2)}
+.pdiv .pd-row.l3{padding-left:14mm;color:var(--ink2)}
+@media print{
+  html,body{height:auto;background:#fff}
+  .top,.toc,.pager,.hint{display:none !important}
+  .app{display:block;height:auto}
+  .main{overflow:visible;padding:0}
+  .page{display:block !important;border:0;border-radius:0;padding:0;max-width:none;height:186mm;overflow:hidden;break-after:auto;page-break-after:auto;break-inside:avoid;position:relative}
+  .page ~ .page{break-before:page;page-break-before:always}
+  .page::after{content:attr(data-pn);position:absolute;right:0;bottom:0;font-size:9pt;color:#999}
+  .body{grid-template-columns:minmax(0,2fr) minmax(0,1fr) !important;gap:5mm}
+  .lead{margin-bottom:3mm;padding-bottom:3mm}
+  .ttl h1,.ttl .no{font-size:17pt}
+  body{font-size:9.5pt}
+  ol.items li,ol.steps li,.path,.tip{font-size:var(--pf,10pt)}
+  ol.items li{margin-bottom:1.6mm}
+  ol.steps li{margin-bottom:1.2mm}
+  .cap{display:none}
+  .lead{font-size:11pt}
+  .desc h3{font-size:12pt}
+  .desc section{margin-bottom:2.5mm}
+  table.mt,.flow span{font-size:var(--pf,10pt)}
+  .ov-card{padding:3mm 4mm;margin-bottom:3mm}
+  .desc h3{margin-bottom:1.5mm}
+  .cover{min-height:0;height:188mm;padding:0 20mm !important}
+  .mk,ol.items li .n{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media screen and (max-width:900px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
+  .top{grid-column:1;flex-wrap:wrap;padding:10px 16px}
+  .search{width:100%}
+  .toc{max-height:220px;border-right:0;border-bottom:1px solid var(--line)}
+  .main{padding:16px}
+  .body{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="img/NKIA%20logo.png" alt="Nkia">
+      ITAM 사용자 매뉴얼 <small id="chap">자산구성</small>
+    </div>
+    <div class="sp"></div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="매뉴얼 검색">
+    </label>
+    <button class="tbtn" onclick="window.print()" title="A4 가로로 한 페이지씩 출력됩니다">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>
+      PDF 출력
+    </button>
+  </header>
+  <nav class="toc" id="toc"></nav>
+  <main class="main" id="main"></main>
+  <div class="hint" id="hint" role="status">
+    <button class="hint-x" type="button" aria-label="닫기" onclick="document.getElementById('hint').remove()">×</button>
+    <h5>사용 안내</h5>
+    <ul>
+      <li>키보드 방향키(<kbd>▲</kbd><kbd>▼</kbd>)로 메뉴를 이동할 수 있습니다.</li>
+      <li>키보드 방향키(<kbd>◀</kbd><kbd>▶</kbd>)로 페이지를 이동할 수 있습니다.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+/* ======================================================================
+   매뉴얼 데이터 — 화면 1장 = 페이지 1장
+   mk: 캡처 이미지(1600×900) 위의 번호 위치 [x, y] (px)
+   ====================================================================== */
+const IMG = 'img/';
+/*PF*/const PF = {"dash": 9.75, "view": 8.5, "view-asset-d": 9.5, "new-reg": 9.0, "aud-d": 9.75, "insp-d": 9.75, "sync": 9.5, "sec-dash": 8.5, "sec-asset": 8.75};/*PF*/
+const P = [
+/* 자산구성 개요 — 목차의 '자산구성' 제목을 누르면 열린다 */
+{ id:'overview', type:'overview', title:'자산구성 개요', items:[],
+  lead:'자산구성 메뉴는 IT 자산(하드웨어·소프트웨어)과 구성(서버·클러스터·파드 등 운영 자원)을 등록부터 폐기까지 한곳에서 관리합니다.' },
+
+/* 1. 대시보드 */
+{ id:'dash', lv:1, no:'1', toc:'대시보드', title:'대시보드', img:'자산구성_대시보드.png',
+  crumb:'자산구성 / 대시보드',
+  lead:'자산이 얼마나 있고, 어떻게 늘고 줄었는지 한눈에 보는 화면입니다.',
+  path:['자산구성','대시보드'],
+  items:[
+    [[300,87],'화면 제목','<b>자산구성 현황</b> — 자산과 구성의 보유·상태·분류 현황을 시각화합니다.'],
+    [[1075,87],'보기 전환·편집','<span class="btnx">위젯별</span> 보기와 대시보드(자산구성 현황)를 고르고, <span class="btnx">편집</span>으로 위젯 배치를 바꿉니다. 왼쪽의 “방금 갱신”은 마지막 갱신 시점입니다.'],
+    [[460,180],'요약 카드','<b>자산</b> 건수, <b>구성</b> 건수, <b>최근 30일 등록</b> 건수를 보여 줍니다.'],
+    [[570,545],'자산·구성 상태 분포','계획·운영·폐기 등 상태별 비율을 도넛 차트로 보여 줍니다.'],
+    [[1200,560],'분류별 현황','서버장비·시스템SW·기반설비·보안장비·스토리지장비·응용SW·네트워크장비·백업장비 등 분류별 건수입니다.'],
+  ],
+  steps:['왼쪽 메뉴에서 <b>자산구성 › 대시보드</b>를 엽니다.','요약 카드로 자산·구성 전체 규모와 최근 등록 건수를 확인합니다.','상태 분포와 분류별 카드로 운영 중인 자산의 구성을 확인합니다.'],
+  tip:'위젯 구성은 <span class="btnx">편집</span>으로 바꿀 수 있습니다. 자세한 목록은 <b>자산구성조회</b>에서 확인합니다.' },
+
+/* 2. 자산구성조회 */
+{ id:'view', lv:1, no:'2', toc:'자산구성조회', title:'자산구성조회', img:'자산구성조회.png',
+  crumb:'자산구성 / 자산구성조회',
+  lead:'등록된 자산과 구성을 조건으로 찾아보고 상세 내용을 확인합니다. 보기만 하는 화면입니다.',
+  path:['자산구성','자산구성조회'],
+  items:[
+    [[385,85],'분류 트리','<b>자산분류</b>(하드웨어·소프트웨어)와 <b>구성분류</b>(서버·가상화구성·클러스터 등)를 한 트리로 보여 줍니다. 위쪽 아이콘으로 전체 펼치기/접기를 합니다.'],
+    [[845,92],'검색 조건','구분을 고르고 자산ID·자산명·자산상태 등으로 검색합니다.'],
+    [[620,129],'상태 필터','<span class="chip">전체</span><span class="chip">입고</span><span class="chip">운영</span><span class="chip">보관</span><span class="chip">반납/폐기대기</span><span class="chip">폐기</span> — 칩마다 건수가 표시됩니다.'],
+    [[1365,92],'조회·초기화','<span class="btnx">조회</span>로 검색하고, <span class="btnx">초기화</span>로 조건을 지웁니다.'],
+    [[1000,520],'목록','자산ID, 자산명, 자산상태, 시리얼번호, 관리부서, 관리담당자(정), 분류, 수정일을 보여 줍니다.'],
+    [[1420,178],'컬럼 설정·내려받기','표시할 컬럼을 고르거나 목록을 파일로 내려받습니다.'],
+    [[1110,862],'페이지','페이지를 이동하고 페이지당 건수(20/페이지 등)를 바꿉니다.'],
+  ],
+  steps:['분류 트리에서 찾을 분류를 선택합니다.','상태 칩을 눌러 상태별로 좁힙니다.','검색어를 넣고 <span class="btnx">조회</span>를 누릅니다.','목록의 행을 <b>더블클릭</b>하면 상세 화면이 열립니다.'],
+  tip:'자산 행을 열면 <b>자산 상세</b>, 구성 행을 열면 <b>구성 상세</b>가 나옵니다. 화면 위 탭이나 ← → 로 넘겨 보세요.' },
+
+{ id:'view-asset-d', lv:3, no:'', toc:'자산 상세', title:'자산 상세', img:'자산구성조회_자산조회_상세.png',
+  crumb:'자산구성 / 자산구성조회 / 자산조회 / 자산 상세',
+  lead:'자산 한 건의 수명주기 단계와 속성, 관련 이력을 확인합니다.',
+  path:['자산구성','자산구성조회','자산 행 더블클릭'],
+  items:[
+    [[430,22],'자산 헤더','자산ID | 자산명 | 분류 경로(예: 하드웨어 › 서버장비).'],
+    [[885,160],'자산 수명주기','<span class="chip">계획</span>→<span class="chip">입고</span>→<span class="chip">운영</span>→<span class="chip">보관</span>→<span class="chip">반납/폐기대기</span>→<span class="chip">폐기</span> 중 현재 단계가 강조됩니다.'],
+    [[885,350],'만료 예정','유지보수·라이선스 등 만료 예정 정보를 보여 줍니다.'],
+    [[300,476],'속성정보','<b>기본 정보</b>·<b>관리 정보</b>·<b>상세 정보</b>로 묶어 보여 줍니다. <b>값 있는 항목만</b> 토글을 켜면 빈 항목(숨김 n)이 감춰집니다. 순환 아이콘이 붙은 항목은 수집(동기화)과 연계된 속성입니다.'],
+    [[1525,330],'관련 정보 탭','댓글, 수정이력, 작업파일, 작업이력, 관련요청, 실사이력, 하위구성, 점검이력, IP정보. 숫자 배지는 건수입니다.'],
+    [[1510,877],'닫기','상세 화면을 닫고 목록으로 돌아갑니다.'],
+  ],
+  steps:['수명주기에서 자산의 현재 단계를 확인합니다.','속성정보에서 필요한 그룹을 펼쳐 값을 확인합니다.','오른쪽 탭에서 수정·작업·실사·점검 이력을 확인합니다.'],
+  tip:'조회 메뉴에서는 값을 바꿀 수 없습니다. 속성이나 상태를 바꾸려면 <b>자산구성관리 › 변경관리</b> 작업으로 처리합니다.' },
+
+{ id:'view-conf-d', lv:3, no:'', toc:'구성 상세', title:'구성 상세', img:'자산구성조회_구성조회_상세.png',
+  crumb:'자산구성 / 자산구성조회 / 구성조회 / 구성 상세',
+  lead:'구성 한 건의 수명주기와 운영 속성을 확인합니다.',
+  path:['자산구성','자산구성조회','구성 행 더블클릭'],
+  items:[
+    [[400,22],'구성 헤더','구성ID | 구성자원명 | 구성분류(예: 파드).'],
+    [[885,160],'구성 수명주기','계획→입고→운영→보관→반납/폐기대기→폐기 중 현재 단계를 표시합니다.'],
+    [[300,325],'기본 정보','구성분류, 구성ID, 구성상태, 구성자원명, <b>상위구성</b>(예: k8s 클러스터).'],
+    [[300,475],'관리 정보','자원등급, 사용용도, 운영부서, 운영담당자(정·부).'],
+    [[300,626],'상세 정보','분류별 속성입니다. 파드라면 호스트명, 컨테이너 상태·ID·이름, 네트워크유형, 이미지, 포트 등.'],
+    [[1525,300],'관련 정보 탭','댓글, 수정이력, 작업파일, 작업이력, 관련요청, 실사이력, 점검이력, IP정보.'],
+  ],
+  steps:['수명주기와 기본 정보로 구성의 상태와 상위 구성을 확인합니다.','관리 정보에서 운영 책임자를 확인합니다.','오른쪽 탭에서 관련 요청과 이력을 확인합니다.'],
+  tip:'<b>상위구성</b>으로 클러스터 › 노드 › 파드 같은 계층 관계를 따라갈 수 있습니다.' },
+
+/* 3. 자산구성관리 */
+{ id:'manage', lv:1, no:'3', toc:'자산구성관리', title:'자산구성관리(통합)', img:'자산구성관리.png',
+  crumb:'자산구성 / 자산구성관리(통합)',
+  lead:'여러 자산을 한 화면에서 등록하고 고칩니다. 신규도입·변경관리·실사관리·점검관리 작업을 한곳에서 관리합니다.',
+  path:['자산구성','자산구성관리(통합)'],
+  items:[
+    [[570,92],'검색','구분을 고르고 작업ID·작업명으로 검색합니다.'],
+    [[365,129],'작업상태','<span class="chip">계획</span><span class="chip">진행중</span><span class="chip">완료</span><span class="chip">종료</span>별 건수와 필터.'],
+    [[365,167],'작업유형','<span class="chip">신규도입</span><span class="chip">변경관리</span><span class="chip">실사관리</span><span class="chip">점검관리</span>별 건수와 필터.'],
+    [[1300,92],'접기·초기화·조회','<span class="btnx">접기</span>로 검색 영역을 줄이고, <span class="btnx">초기화</span>·<span class="btnx">조회</span>로 검색합니다.'],
+    [[1320,216],'작업 등록','<span class="btnx">+ 작업 등록</span>으로 새 작업을 만듭니다.'],
+    [[900,560],'작업 목록','작업ID, 작업명, 작업유형, 담당 부서, 작업담당자, 작업상태, 자산·구성 대상 수, 완료(처리/대상), 등록자·등록일, 수정자·수정일.'],
+    [[1468,197],'컬럼 설정·내려받기','표시 컬럼 선택과 목록 내려받기.'],
+  ],
+  steps:['작업유형·작업상태 칩으로 보고 싶은 작업을 좁힙니다.','행을 더블클릭해 작업 상세로 들어갑니다.','새 작업은 <span class="btnx">+ 작업 등록</span>으로 만듭니다.'],
+  tip:'모든 자산 변경은 <b>작업</b> 단위로 기록됩니다. 유형별 화면은 왼쪽 메뉴 <b>자산구성관리(개별)</b>에 있습니다.' },
+
+{ id:'new', lv:2, no:'3.1', toc:'신규도입', title:'신규도입', img:'자산구성관리_신규도입.png',
+  crumb:'자산구성 / 자산구성관리(개별) / 신규도입',
+  lead:'새로 들여온 자산을 도입 작업으로 등록합니다. 계약과 발주 내용을 함께 남깁니다.',
+  path:['자산구성','자산구성관리(개별)','신규도입'],
+  items:[
+    [[570,92],'검색','작업ID·작업명으로 검색합니다.'],
+    [[365,129],'작업상태','계획·진행중·완료·종료별 건수와 필터.'],
+    [[1320,178],'작업 등록','<span class="btnx">+ 작업 등록</span>으로 신규도입 작업을 만듭니다.'],
+    [[800,282],'작업 목록','새 자산·구성을 계획 단계부터 입고까지 등록하는 작업 목록입니다. 더블클릭하면 작업 상세가 열립니다.'],
+  ],
+  steps:['<span class="btnx">+ 작업 등록</span>을 눌러 작업 정보를 입력합니다.','작업 상세에서 도입할 자산을 등록합니다.','승인 후 입고가 끝나면 작업을 종료합니다.'],
+  tip:'신규도입 작업은 <b>계획 → 입고</b> 단계로 자산을 원장에 올리는 절차입니다.' },
+
+{ id:'new-reg', lv:3, no:'', toc:'신규도입 작업 등록', title:'신규도입 작업 등록', img:'자산구성관리_신규도입_작업등록.png',
+  crumb:'자산구성 / 자산구성관리(개별) / 신규도입 / 작업 등록',
+  lead:'도입 작업의 기본 정보와 계약·발주·검수 정보를 입력합니다.',
+  path:['자산구성','자산구성관리(개별)','신규도입','+ 작업 등록'],
+  items:[
+    [[800,136],'작업명 (필수)','예: 2026 하반기 서버 증설.'],
+    [[606,190],'작업유형·작업 상태','작업유형은 <b>신규도입</b>(필수), 작업 상태는 <b>계획</b>으로 시작합니다.'],
+    [[606,245],'담당 부서·작업담당자','돋보기로 검색해 선택합니다.'],
+    [[606,300],'일정·연계','작업 시작일·종료일, 반영기준일, <b>연계 티켓번호</b>(서비스요청·RFC·장애·감사).'],
+    [[606,409],'도입·계약 정보','도입구분, 입고예정일, 계약번호(계약시스템 연계), 발주번호(구매시스템 연계), 공급업체, 취득 예정금액, 품의번호, 예산코드.'],
+    [[606,627],'검수','검수자, 검수일, 검수결과.'],
+    [[800,760],'작업사유·근거','도입 사유와 근거를 적습니다.'],
+    [[1040,826],'취소·작업 등록','<span class="btnx">작업 등록</span>으로 저장하고, <span class="btnx">취소</span>로 닫습니다.'],
+  ],
+  steps:['필수 항목(<b>*</b>)인 작업명과 작업유형을 입력합니다.','담당 부서·담당자와 일정을 지정합니다.','계약·발주·검수 정보와 작업 사유를 입력합니다.','<span class="btnx">작업 등록</span>을 누릅니다.'],
+  tip:'연계 티켓번호를 넣으면 서비스요청·RFC 등과 도입 작업이 이어져 추적이 쉬워집니다.' },
+
+{ id:'new-d', lv:3, no:'', toc:'신규도입 작업 상세', title:'신규도입 작업 상세', img:'자산구성관리_신규도입_상세.png',
+  crumb:'자산구성 / 자산구성관리(개별) / 신규도입 / 작업 상세',
+  lead:'작업에 도입할 자산을 담고, 승인을 거쳐 입고까지 처리합니다.',
+  path:['자산구성','자산구성관리(개별)','신규도입','작업 행 더블클릭'],
+  items:[
+    [[440,22],'작업 헤더','작업ID · 작업명 · 유형.'],
+    [[1425,84],'작업 정보','<span class="btnx">정보 수정</span>으로 고칩니다.'],
+    [[920,178],'진행 현황','<span class="chip">등록작성</span><span class="chip">승인대기</span><span class="chip">반려</span><span class="chip">입고완료</span>별 건수.'],
+    [[1420,245],'승인함','요청 건(예: 계획→입고)을 <span class="btnx">승인</span>/<span class="btnx">반려</span>합니다. 전체 승인·반려도 됩니다.'],
+    [[1375,358],'항목 등록','<span class="btnx">+ 개별 등록</span>(한 건), <span class="btnx">일괄 등록</span>(파일).'],
+    [[395,600],'분류 트리','분류별로 작업 항목을 걸러 봅니다.'],
+    [[1050,470],'작업 항목','자산ID·자산명·분류·자산상태·진행상태 등.'],
+    [[1500,877],'진행률·작업 종료','입고완료/전체 건수. 대기 항목을 모두 처리하면 <span class="btnx">작업 종료</span>가 됩니다.'],
+  ],
+  steps:['개별·일괄 등록으로 도입 자산을 담습니다.','담은 항목은 승인대기가 되고, 승인함에서 승인·반려합니다.','입고완료되면 <span class="btnx">작업 종료</span>를 누릅니다.'],
+  tip:'반려 건은 진행 현황의 <b>반려</b>에서 확인해 고친 뒤 다시 처리합니다.' },
+
+{ id:'chg', lv:2, no:'3.2', toc:'변경관리', title:'변경관리', img:'자산구성관리_변경관리.png',
+  crumb:'자산구성 / 자산구성관리(개별) / 변경관리',
+  lead:'이미 등록된 자산이 옮겨지거나 교체되거나 폐기될 때 그 내용을 작업으로 남깁니다.',
+  path:['자산구성','자산구성관리(개별)','변경관리'],
+  items:[
+    [[570,92],'검색','작업ID·작업명으로 검색합니다.'],
+    [[365,129],'작업상태','계획·진행중·완료·종료별 건수와 필터.'],
+    [[1320,178],'작업 등록','<span class="btnx">+ 작업 등록</span>으로 변경관리 작업을 만듭니다.'],
+    [[800,300],'작업 목록','입고된 자산·구성을 변경하고 폐기까지 처리하는 작업 목록입니다.'],
+  ],
+  steps:['<span class="btnx">+ 작업 등록</span>으로 변경 작업을 만듭니다.','작업 상세에서 변경할 자산을 담고 변경 내용을 작성합니다.','승인 후 변경완료되면 작업을 종료합니다.'],
+  tip:'실사에서 <b>불일치</b>가 나온 자산은 변경관리 작업으로 이어서 원장을 바로잡습니다.' },
+
+{ id:'chg-d', lv:3, no:'', toc:'변경관리 작업 상세', title:'변경관리 작업 상세', img:'자산구성관리_변경관리_상세.png',
+  crumb:'자산구성 / 자산구성관리(개별) / 변경관리 / 작업 상세',
+  lead:'변경할 자산을 담아 변경 내용을 작성하고, 승인을 거쳐 원장에 반영합니다.',
+  path:['자산구성','자산구성관리(개별)','변경관리','작업 행 더블클릭'],
+  items:[
+    [[470,22],'작업 헤더','작업ID | 작업명 | 변경관리 배지.'],
+    [[920,178],'진행 현황','<span class="chip">변경작성</span><span class="chip">승인대기</span><span class="chip">반려</span><span class="chip">변경완료</span>별 건수.'],
+    [[920,322],'승인함','대기 중인 승인 요청이 표시됩니다.'],
+    [[1345,424],'대상 담기·일괄 수정','<span class="btnx">+ 대상 자산 담기</span>로 변경할 자산을 고르고, <span class="btnx">일괄 수정</span>으로 여러 건을 한 번에 고칩니다.'],
+    [[395,640],'분류 트리','분류별로 작업 항목을 걸러 봅니다.'],
+    [[1050,540],'작업 항목','구분, 자산ID, 자산명, 분류, 자산상태, 진행상태, 변경 내용, 등록자, 등록일.'],
+    [[390,877],'진행률','변경완료 건수/전체와 작업 종료 여부를 표시합니다.'],
+  ],
+  steps:['<span class="btnx">+ 대상 자산 담기</span>로 변경할 자산을 선택합니다.','항목별 변경 내용을 작성합니다(이동·교체·상태변경·폐기 등).','승인함에서 승인되면 변경완료로 원장에 반영됩니다.'],
+  tip:'종료된 작업은 항목을 담거나 수정할 수 없습니다(버튼 비활성).' },
+
+{ id:'aud', lv:2, no:'3.3', toc:'실사관리', title:'실사관리', img:'자산구성관리_실사관리.png',
+  crumb:'자산구성 / 자산구성관리(개별) / 실사관리',
+  lead:'실제 자산을 직접 확인해 등록된 내용과 맞는지 대조합니다. 다른 점은 실사 결과로 남깁니다.',
+  path:['자산구성','자산구성관리(개별)','실사관리'],
+  items:[
+    [[570,92],'검색','작업ID·작업명으로 검색합니다.'],
+    [[365,129],'작업상태','계획·진행중·완료·종료별 건수와 필터.'],
+    [[1320,178],'작업 등록','<span class="btnx">+ 작업 등록</span>으로 실사 작업을 만듭니다.'],
+    [[800,250],'작업 목록','원장과 현물을 대조해 차이를 확인하는 작업 목록입니다.'],
+  ],
+  steps:['<span class="btnx">+ 작업 등록</span>으로 실사 작업(예: 2026 전반기 서울IDC 실사)을 만듭니다.','작업 상세에서 실사 대상을 불러와 자산별 실사 결과를 입력합니다.','불일치·미확인 건은 후속 변경관리 작업으로 넘깁니다.'],
+  tip:'실사로 정합성을 확인한 뒤 변경관리로 원장을 바로잡는 흐름을 정기적으로 반복합니다.' },
+
+{ id:'aud-d', lv:3, no:'', toc:'실사 작업 상세', title:'실사 작업 상세', img:'자산구성관리_실사관리_상세.png',
+  crumb:'자산구성 / 자산구성관리(개별) / 실사관리 / 작업 상세',
+  lead:'대상 자산을 위치·분류별로 실사하고, 결과에 따라 후속 작업을 연계합니다.',
+  path:['자산구성','자산구성관리(개별)','실사관리','작업 행 더블클릭'],
+  items:[
+    [[390,22],'작업 헤더','작업ID · 작업명 · 유형.'],
+    [[915,178],'진행 현황','<span class="chip">미실사</span><span class="chip">신규발견</span><span class="chip">불일치</span><span class="chip">미확인</span><span class="chip">정상</span>별 건수.'],
+    [[1235,251],'대상·실사 입력','<span class="btnx">+ 대상 불러오기</span>, 미등록 자산은 <span class="btnx">+ 신규 발견</span>, 엑셀 입력은 <span class="btnx">일괄 실사</span>.'],
+    [[395,353],'위치·분류 트리','전산실·구역별 또는 분류별로 대상을 나눠 봅니다.'],
+    [[1050,470],'실사 항목','자산별 <b>실사결과</b>(정상·불일치 등)·조치·실사일시·실사자.'],
+    [[485,686],'후속 연계 작업','<b>불일치</b>·<b>미확인(분실후보)</b> 건을 변경관리 작업으로 넘깁니다. 연계 작업ID가 링크로 표시됩니다.'],
+    [[390,877],'진행률','실사완료 건수/전체.'],
+  ],
+  steps:['실사 대상을 불러옵니다.','구역별로 자산의 실사결과를 입력하고, 미등록 자산은 신규 발견으로 추가합니다.','마친 뒤 후속 연계 작업에서 변경관리 작업을 만듭니다.'],
+  tip:'정상 건은 원장이 그대로 유지되고 실사 이력에만 남습니다.' },
+
+{ id:'insp', lv:2, no:'3.4', toc:'점검관리', title:'점검관리', img:'자산구성관리_점검관리.png',
+  crumb:'자산구성 / 자산구성관리(개별) / 점검관리',
+  lead:'점검계획에 잡힌 회차를 점검표대로 수행하고 결과를 남깁니다. 시작할 때의 점검표가 그대로 보관되어, 나중에 서식이 바뀌어도 지난 결과는 달라지지 않습니다.',
+  path:['자산구성','자산구성관리(개별)','점검관리'],
+  items:[
+    [[570,92],'검색','작업ID·작업명으로 검색합니다.'],
+    [[365,129],'작업상태','계획·진행중·완료·종료별 건수와 필터.'],
+    [[1320,178],'작업 등록','계획에 없는 점검은 <span class="btnx">+ 작업 등록</span>으로 직접 만듭니다.'],
+    [[740,450],'점검 작업 목록','작업ID, 작업명, 점검계획ID·점검계획명, 회차, 기한, 담당 부서·작업담당자, 작업상태.'],
+    [[1090,400],'이행','<span class="chip">기한 내 완료</span><span class="chip">지연 완료</span><span class="chip">진행중</span> — 기한 대비 이행 결과입니다.'],
+  ],
+  steps:['수행할 회차의 점검 작업을 더블클릭해 엽니다.','대상별 점검표 항목을 입력합니다.','모든 대상을 점검하면 작업을 종료합니다.'],
+  tip:'점검계획에서 <b>작업 자동 생성</b>을 켜 두면 회차별 점검 작업이 자동으로 만들어집니다.' },
+
+{ id:'insp-d', lv:3, no:'', toc:'점검 작업 상세', title:'점검 작업 상세', img:'자산구성관리_점검관리_상세.png',
+  crumb:'자산구성 / 자산구성관리(개별) / 점검관리 / 작업 상세',
+  lead:'대상 자산별로 점검표 항목을 입력하면 기준에 따라 판정됩니다.',
+  path:['자산구성','자산구성관리(개별)','점검관리','작업 행 더블클릭'],
+  items:[
+    [[480,22],'작업 헤더','작업ID | 작업명 | 점검관리 배지 | 점검계획ID·회차·점검항목.'],
+    [[1330,148],'대상·일괄 점검','<span class="btnx">+ 대상 불러오기</span>, <span class="btnx">일괄 점검(엑셀)</span>.'],
+    [[400,360],'점검 대상','자산ID·자산명·위치로 검색하고, 대상별 진행(예: 14/16)과 점검완료 여부를 봅니다.'],
+    [[1060,250],'H/W 상태 점검','PSU 이중화, 팬·흡배기 온도, LED·알람, RAID·디스크 상태 등을 <b>정상/비정상/해당없음</b>으로 선택하고 특이사항·첨부를 남깁니다.'],
+    [[1060,520],'자원 사용률 점검','CPU·메모리·파일시스템·SWAP 사용률(%)을 입력합니다. <b>자동</b> 표시 항목은 수집값이 채워지며, 주의·위험 기준이 함께 표시됩니다.'],
+    [[1500,610],'판정','항목별 판정 결과(정상 등)가 자동으로 표시됩니다.'],
+    [[390,877],'진행률','점검완료 대상 수/전체.'],
+  ],
+  steps:['왼쪽 대상 목록에서 자산을 선택합니다.','점검표 항목을 선택·입력합니다(<b>*</b> 필수).','특이사항은 기록하고 필요하면 증빙을 첨부합니다.','모든 대상을 마치면 작업을 종료합니다.'],
+  tip:'종료된 작업은 항목을 담거나 수정할 수 없습니다.' },
+
+/* 4. 점검계획 */
+{ id:'plan', lv:1, no:'4', toc:'점검계획', title:'점검계획', img:'점검계획.png',
+  crumb:'자산구성 / 점검계획',
+  lead:'어떤 자산을 언제 점검할지 한 해 계획을 세웁니다. 주기를 정하면 회차와 기한이 자동으로 만들어집니다.',
+  path:['자산구성','점검계획'],
+  items:[
+    [[570,92],'검색','점검계획ID·점검계획명으로 검색합니다.'],
+    [[365,129],'이행 필터','<span class="chip">미이행 있음</span><span class="chip">진행중</span><span class="chip">이행 완료</span><span class="chip">시작 전</span>.'],
+    [[365,167],'상태 필터','<span class="chip">계획중</span><span class="chip">진행중</span><span class="chip">완료</span>.'],
+    [[1305,216],'점검계획 등록','<span class="btnx">+ 점검계획 등록</span>으로 새 계획을 만듭니다.'],
+    [[700,360],'계획 목록','점검계획ID, 점검계획명, 점검항목, 연도, 주기(월·분기), 회차(진행/전체), 상태, 등록·수정 정보.'],
+    [[1041,304],'이행률','기한이 지난 회차 중 이행한 비율입니다. 100% 미만이면 빨간색으로 표시됩니다.'],
+  ],
+  steps:['<b>미이행 있음</b> 필터로 놓친 회차가 있는 계획을 찾습니다.','행을 더블클릭해 회차별 이행 상태를 확인합니다.','새 계획은 <span class="btnx">+ 점검계획 등록</span>으로 만듭니다.'],
+  tip:'점검계획(무엇을·언제) → 점검관리(회차별 수행) 순서로 이어집니다.' },
+
+{ id:'plan-reg', lv:3, no:'', toc:'점검계획 등록', title:'점검계획 등록', img:'점검계획_등록.png',
+  crumb:'자산구성 / 점검계획 / 신규등록',
+  lead:'점검 대상과 주기를 정하면 회차가 자동으로 만들어집니다.',
+  path:['자산구성','점검계획','+ 점검계획 등록'],
+  items:[
+    [[300,84],'기본 정보','점검계획ID(저장 시 채번), 상태, <b>점검계획명·점검항목·계획연도·점검주기·담당 부서·담당자</b>(필수), 사용여부, <b>작업 자동 생성</b>.'],
+    [[1470,322],'점검대상 추가','<b>+</b>로 자산·구성을 담고, 대상마다 점검표를 연결합니다.'],
+    [[740,470],'대상 목록','구분, 대상ID, 대상명, 분류, 점검표.'],
+    [[300,621],'회차','점검주기에 맞춰 회차·회차명·기한이 자동 생성됩니다(월 주기 → 12회차).'],
+    [[1495,877],'저장','저장하면 계획ID가 채번되고 회차가 확정됩니다.'],
+  ],
+  steps:['필수 기본 정보를 입력하고 점검주기를 고릅니다.','<b>+</b>로 점검대상을 담고 대상별 점검표를 지정합니다.','회차와 기한을 확인한 뒤 <span class="btnx">저장</span>합니다.'],
+  tip:'<b>작업 자동 생성</b>을 <b>예</b>로 두면 회차마다 점검 작업이 자동으로 생깁니다.' },
+
+{ id:'plan-d', lv:3, no:'', toc:'점검계획 상세', title:'점검계획 상세', img:'점검계획_상세.png',
+  crumb:'자산구성 / 점검계획 / 상세',
+  lead:'계획의 대상과 회차별 이행 결과를 확인합니다.',
+  path:['자산구성','점검계획','계획 행 더블클릭'],
+  items:[
+    [[420,22],'계획 헤더','점검계획ID | 점검계획명 | 점검항목·상태 배지.'],
+    [[560,84],'기본 정보','점검 작업이 시작된 계획은 기본정보·점검대상을 수정할 수 없습니다(사용여부만 끌 수 있음).'],
+    [[1330,410],'점검대상·점검표','대상별로 연결된 점검표와 버전(예: v1.0)을 보여 줍니다.'],
+    [[470,621],'회차 이행','이행률 요약과 회차별 기한, 상태(완료 등), 수행일, 연결된 <b>점검작업 ID</b>.'],
+    [[1430,877],'삭제·저장','<span class="btnx">삭제</span>, <span class="btnx">저장</span>.'],
+  ],
+  steps:['회차 표에서 미이행 회차를 확인합니다.','점검작업 ID로 해당 점검 작업을 찾아 결과를 봅니다.','더 이상 쓰지 않는 계획은 사용여부를 <b>아니오</b>로 바꿉니다.'],
+  tip:'점검표 버전이 함께 기록되므로, 서식이 바뀌어도 지난 회차 결과는 그대로 유지됩니다.' },
+
+/* 5. 자산구성동기화 */
+{ id:'sync', lv:2, no:'5.1', toc:'NOVA SV 동기화', title:'NOVA SV 동기화', img:'자산구성동기화_NOVA_SV_동기화.png',
+  crumb:'자산구성 / 자산구성동기화 / NOVA SV 동기화',
+  lead:'NKIA 수집 기능으로 원천 시스템에서 수집한 정보를 자산 원장과 비교하고, 원장에 반영합니다.',
+  path:['자산구성','자산구성동기화','NOVA SV 동기화'],
+  items:[
+    [[610,34],'수집 원천','NOVA 서버 종합 버퍼(itg_if_nova_server_all_buffer)와 원장을 비교·반영합니다.'],
+    [[570,92],'검색','수집 식별값·자산·구성ID·자산·구성명으로 검색합니다.'],
+    [[365,129],'동기화상태','<span class="chip">확인 필요</span><span class="chip">신규 발견</span><span class="chip">일치</span>, 그리고 <span class="chip">미수집</span>(원장에는 있으나 수집되지 않음).'],
+    [[262,216],'동기화 목록','선택 건수/전체, 버퍼 테이블명, 최신 수집 회차와 일시.'],
+    [[1325,216],'동기화','선택한 항목을 <span class="btnx">동기화</span>로 원장에 반영합니다.'],
+    [[690,254],'목록 컬럼','동기화상태, 종류, 호스트 이름, 시리얼 번호, IP 주소, 연결된 자산·구성ID·명, 원장 시리얼, 조치.'],
+    [[1440,287],'연결','수집 장비를 기존 원장 자산과 <span class="btnx">연결</span>하거나 <b>연결해제</b>합니다.'],
+  ],
+  steps:['<b>신규 발견</b>·<b>확인 필요</b> 필터로 처리할 건을 고릅니다.','행을 더블클릭해 수집값과 원장값을 비교합니다.','이미 등록된 자산이면 <span class="btnx">연결</span>로 짝을 맞춥니다.','반영할 항목을 선택하고 <span class="btnx">동기화</span>를 누릅니다.'],
+  tip:'<b>일치</b>는 원장과 수집값이 같은 건입니다. <b>미수집</b>은 실물 상태를 실사로 확인해 보세요.' },
+
+{ id:'sync-d', lv:3, no:'', toc:'수집 상세', title:'수집 상세', img:'자산구성동기화_NOVA_SV_동기화_상세.png',
+  crumb:'자산구성 / 자산구성동기화 / NOVA SV 동기화 / 수집 상세',
+  lead:'수집된 장비 한 건의 항목별 값을 원장 값과 나란히 비교합니다.',
+  path:['자산구성','자산구성동기화','NOVA SV 동기화','행 더블클릭'],
+  items:[
+    [[690,121],'수집 장비','시리얼 · 호스트 이름 · IP로 장비를 식별합니다.'],
+    [[1238,168],'수집 항목 수','원장과 비교할 수집 항목 건수입니다.'],
+    [[800,209],'비교표','항목 / <b>원장</b> / <b>수집(발견된 값)</b>. 원장에 없던 값은 <span class="chip">추가</span>로 표시됩니다.'],
+    [[1200,771],'닫기','비교 화면을 닫습니다.'],
+  ],
+  steps:['원장 값과 수집 값을 항목별로 비교합니다.','차이가 맞는 내용이면 목록에서 해당 건을 선택해 동기화합니다.'],
+  tip:'원장이 “아직 없음”이면 신규 발견 장비입니다. 기존 자산과 같은 장비라면 먼저 <b>연결</b>하세요.' },
+
+{ id:'sync-h', lv:2, no:'5.2', toc:'NOVA SV 동기화이력', title:'NOVA SV 동기화이력', img:'자산구성동기화_NOVA_SV_동기화이력.png',
+  crumb:'자산구성 / 자산구성동기화 / NOVA SV 동기화이력',
+  lead:'NOVA 모듈에서 수집하여 동기화한 이력을 보여주는 화면입니다.',
+  path:['자산구성','자산구성동기화','NOVA SV 동기화이력'],
+  items:[
+    [[570,92],'검색','수집회차·수집원천으로 검색합니다.'],
+    [[480,140],'수집 회차','전체 회차 수와 최신 회차·일시.'],
+    [[900,178],'회차 목록','수집회차, 수집일시, 수집원천, 수집건수, 확인 필요, 신규 발견, 미수집, 일치.'],
+  ],
+  steps:['최근 회차의 수집건수가 평소와 비슷한지 확인합니다.','신규 발견·확인 필요 건수가 늘었으면 <b>NOVA SV 동기화</b>에서 처리합니다.'],
+  tip:'예시 환경에서는 매일 02:02에 수집됩니다. 수집건수가 갑자기 줄면 수집 연동 상태를 점검하세요.' },
+
+{ id:'sync-q', lv:2, no:'5.3', toc:'QUALYS SV 동기화', title:'QUALYS SV 동기화', img:'자산구성동기화_QUALYS_SV_동기화.png',
+  crumb:'자산구성 / 자산구성동기화 / QUALYS SV 동기화',
+  lead:'Qualys 솔루션과 연계를 통해 수집한 자산을 원장과 비교·반영합니다.',
+  path:['자산구성','자산구성동기화','QUALYS SV 동기화'],
+  items:[
+    [[365,129],'동기화상태','확인 필요·신규 발견·일치·미수집별 건수와 필터.'],
+    [[262,216],'동기화 목록','선택 건수/전체, 버퍼 테이블명, 최신 수집 회차.'],
+    [[1325,216],'동기화','선택한 항목을 원장에 반영합니다.'],
+    [[690,254],'목록 컬럼','동기화상태, 종류, 호스트 이름, IP 주소, 시리얼, 자산·구성ID·명, 조치.'],
+    [[1440,287],'연결','기존 원장 자산과 연결합니다.'],
+    [[1110,862],'페이지','건수가 많으면 페이지로 나눠 봅니다.'],
+  ],
+  steps:['신규 발견 건을 검색·필터로 좁힙니다.','관리 대상 장비만 골라 연결하거나 동기화합니다.'],
+  tip:'Qualys는 IP·MAC 단위로 수집되어 건수가 많습니다. 관리 대상이 아닌 장비까지 원장에 올리지 않도록 선별해서 반영하세요.' },
+
+{ id:'sync-qh', lv:2, no:'5.4', toc:'QUALYS SV 동기화이력', title:'QUALYS SV 동기화이력', img:'자산구성동기화_QUALYS_SV_동기화이력.png',
+  crumb:'자산구성 / 자산구성동기화 / QUALYS SV 동기화이력',
+  lead:'Qualys에서 수집하여 동기화한 이력을 보여주는 화면입니다.',
+  path:['자산구성','자산구성동기화','QUALYS SV 동기화이력'],
+  items:[
+    [[570,92],'검색','수집회차·수집원천으로 검색합니다.'],
+    [[480,140],'수집 회차','전체 회차 수와 최신 회차·일시.'],
+    [[900,178],'회차 목록','수집회차, 수집일시, 수집원천(Qualys 서버 버퍼), 수집건수, 확인 필요, 신규 발견, 미수집, 일치.'],
+  ],
+  steps:['회차별 수집건수와 상태별 건수를 확인합니다.','처리할 건이 있으면 <b>QUALYS SV 동기화</b>로 이동합니다.'],
+  tip:'회차를 더블클릭하면 해당 회차의 상세를 열 수 있습니다.' },
+
+/* ======================= 보안관리(Qualys) ======================= */
+{ id:'sec-ov', type:'overview', ov:'sec', title:'보안관리 개요', items:[],
+  lead:'보안관리 메뉴는 Qualys에서 수집한 자산·소프트웨어·오픈소스·취약점 정보를 한곳에서 보고, 위험한 자산과 취약점을 찾아 조치 우선순위를 정하는 화면입니다.' },
+
+{ id:'sec-dash', title:'통합대시보드', img:'보안관리_통합대시보드.png',
+  lead:'Qualys 연계 현황(자산·소프트웨어 EOL/EOS·오픈소스 라이브러리·KEV 취약점)을 한 화면에서 봅니다.',
+  path:['보안관리(Qualys)','통합 대시보드'],
+  items:[
+    [[830,87],'화면 제목','<b>Qualys 통합 대시보드</b> — 자산, 소프트웨어 EOL/EOS, 오픈소스 라이브러리, 취약점(KEV·QVS) 현황입니다.'],
+    [[1250,87],'보기 전환·편집','<span class="btnx">위젯별</span> 보기를 고르고 <span class="btnx">편집</span>으로 위젯 배치를 바꿉니다.'],
+    [[480,171],'요약 카드','관리 자산, 에이전트 자산, OS EOL/EOS 자산, 설치 소프트웨어, SW EOL/EOS, KEV 취약점(CVE), 오픈소스 라이브러리, 미식별 자산. 주의가 필요한 지표는 빨강·주황으로 강조됩니다.'],
+    [[760,440],'설치 SW 수명주기 구성','설치 소프트웨어를 수명주기(알 수 없음·EOL/EOS 등)별로 나눈 막대 차트입니다.'],
+    [[1340,440],'자산 출처 구성','자산이 어디서 발견됐는지(패시브 센서·서드파티 연동·IP 스캔 등) 보여 줍니다.'],
+    [[760,700],'OS 상위 10','자산 수가 많은 운영체제 상위 10개입니다.'],
+    [[1207,690],'미조치 탐지 심각도','조치되지 않은 취약점 탐지를 심각도별로 보여 줍니다.'],
+  ],
+  steps:['요약 카드에서 빨강·주황 지표(EOL/EOS, KEV, 미식별)를 먼저 확인합니다.','차트로 수명주기·출처·OS 분포를 파악합니다.','자세한 목록은 해당 메뉴(자산 대장, EOL/EOS·라이선스, 취약점 기준 등)에서 확인합니다.'],
+  tip:'화면 값은 마지막 Qualys 수집 시점 기준입니다. 화면 제목 아래에 연계 기준일이 표시됩니다.' },
+
+{ id:'sec-asset', title:'자산대장', img:'보안관리_자산구성정보_자산대장.png',
+  lead:'Qualys가 수집한 자산 중 관리 대상 자산을 조회합니다. OS·출처·수명주기 조건으로 위험 자산을 추려 봅니다.',
+  path:['보안관리(Qualys)','자산·구성정보','자산 대장'],
+  items:[
+    [[570,92],'검색','자산명·IP·DNS 등으로 검색합니다.'],
+    [[365,129],'관리 여부','<span class="chip">전체</span><span class="chip">관리 자산</span><span class="chip">발견 자산(미관리)</span> — 처음엔 관리 자산이 선택돼 있습니다.'],
+    [[365,167],'OS 분류','미식별·알 수 없음·Windows·Linux·Unix·Mac·모바일·펌웨어·네트워크 OS·가상화.'],
+    [[365,205],'출처','Cloud Agent·패시브 센서·IP 스캔·EASM·클라우드·클라우드 인스턴스·서드파티 연동.'],
+    [[365,243],'OS 수명주기','<span class="chip">EOL/EOS</span><span class="chip">EOL</span><span class="chip">EOS</span><span class="chip">단종</span><span class="chip">GA</span> 등.'],
+    [[1322,292],'새로고침·컬럼·내려받기','<span class="btnx">새로고침</span>, 컬럼 설정, 목록 내려받기.'],
+    [[900,580],'자산 목록','자산명, IP, DNS, 관리 여부, 활동 출처, OS 분류1, HW 분류1, OS, OS 수명주기. 컬럼 제목의 필터 아이콘으로 열별로 거릅니다.'],
+  ],
+  steps:['관리 여부를 확인합니다(기본: 관리 자산).','<b>OS 수명주기 › EOL/EOS</b> 칩으로 지원이 끝난 OS 자산을 추립니다.','필요하면 OS 분류·출처로 더 좁히고 <span class="btnx">조회</span>합니다.','행을 더블클릭해 자산 상세를 엽니다.'],
+  tip:'<b>발견 자산(미관리)</b>은 Qualys가 찾았지만 관리 대상으로 지정되지 않은 자산입니다.' },
+
+{ id:'sec-asset-d', title:'자산 상세', img:'보안관리_자산구성정보_자산대장_상세.png',
+  lead:'자산 한 건의 식별·운영체제·하드웨어 정보를 Qualys 수집값 그대로 봅니다.',
+  path:['보안관리(Qualys)','자산·구성정보','자산 대장','자산 행 더블클릭'],
+  items:[
+    [[330,22],'자산 상세','Qualys CSAM 자산 정보를 보여 줍니다.'],
+    [[340,129],'식별','자산ID, 자산명, 자산 유형, IP, DNS, NetBIOS, FQDN, VM 호스트ID, 자산 UUID, 시리얼, 관리 여부, 활동·인벤토리 출처.'],
+    [[365,443],'운영체제','OS·전체명·버전, OS 분류1·2, <b>OS 수명주기</b>, OS EOL·EOS.'],
+    [[365,703],'하드웨어','제조사, 모델, HW 전체명, HW 분류1·2, HW 수명주기, CPU 수 등(아래로 이어짐).'],
+    [[1530,129],'접기·펼치기','그룹 오른쪽 ^ 로 그룹을 접고 펼칩니다.'],
+    [[1500,877],'취소','상세 화면을 닫습니다.'],
+  ],
+  steps:['식별 정보로 어떤 자산인지 확인합니다.','OS·HW 수명주기와 EOL·EOS 날짜를 확인합니다.','<span class="btnx">취소</span>로 닫습니다.'],
+  tip:'미식별 자산을 더블클릭해도 같은 형식의 자산 상세가 열립니다.' },
+
+{ id:'sec-unid', title:'미식별자산', img:'보안관리_자산구성정보_미식별자산.png',
+  lead:'Qualys가 운영체제나 장비 종류를 판별하지 못한 자산을 모아 봅니다. 실체를 확인해 분류해야 할 대상입니다.',
+  path:['보안관리(Qualys)','자산·구성정보','미식별 자산'],
+  items:[
+    [[570,92],'검색','자산명·IP·DNS 등으로 검색합니다.'],
+    [[365,129],'관리 여부','전체·관리 자산·발견 자산(미관리).'],
+    [[365,167],'OS 분류','처음엔 <b>미식별</b>이 선택돼 있습니다.'],
+    [[365,205],'HW 분류','미식별·컴퓨터·가상 장비·모바일·네트워크 장비·네트워크 보안 장비·빌딩 자동화 장비.'],
+    [[365,243],'출처','Cloud Agent·패시브 센서·IP 스캔 등 발견 경로.'],
+    [[900,580],'자산 목록','자산명, IP, DNS, 관리 여부, 활동 출처, OS 분류1, HW 분류1, OS, 제조사.'],
+  ],
+  steps:['HW 분류·출처 칩으로 확인할 범위를 좁힙니다.','IP·DNS로 실제 장비와 담당자를 확인합니다.','행을 더블클릭해 자산 상세(자산대장과 같은 화면)를 봅니다.'],
+  tip:'미식별 자산은 관리 사각지대가 되기 쉽습니다. 실체를 확인한 뒤 자산구성에 등록하거나 관리 대상에서 정리합니다.' },
+
+{ id:'sec-sw', title:'소프트웨어관리', img:'보안관리_자산구성정보_소프트웨어관리.png',
+  lead:'자산에 설치된 소프트웨어를 수명주기·라이선스 기준으로 조회합니다.',
+  path:['보안관리(Qualys)','자산·구성정보','소프트웨어 관리'],
+  items:[
+    [[570,92],'검색','전체명·제조사·버전으로 검색합니다.'],
+    [[365,129],'수명주기','EOL/EOS·EOL·EOS·단종·GA·OS 의존·정보 없음·해당 없음·알 수 없음.'],
+    [[365,167],'라이선스','<span class="chip">상용</span><span class="chip">오픈소스</span>.'],
+    [[365,205],'무시','<span class="chip">예</span><span class="chip">아니오</span> — 무시 처리된 소프트웨어를 거르거나 봅니다.'],
+    [[1322,254],'새로고침·컬럼·내려받기','<span class="btnx">새로고침</span>, 컬럼 설정, 목록 내려받기.'],
+    [[900,560],'설치 소프트웨어 목록','전체명, 제조사, 버전, 분류1, SW 유형, 수명주기, EOL, EOS, 라이선스.'],
+  ],
+  steps:['수명주기 칩(예: EOL/EOS)으로 위험 소프트웨어를 추립니다.','라이선스 칩으로 상용·오픈소스를 나눠 봅니다.','행을 더블클릭해 소프트웨어 상세를 엽니다.'],
+  tip:'<b>무시 = 예</b>는 관리에서 제외한 항목입니다. 상세 화면에 무시 사유가 남습니다.' },
+
+{ id:'sec-sw-d', title:'소프트웨어 상세', img:'보안관리_자산구성정보_소프트웨어관리_상세.png',
+  lead:'설치 소프트웨어 한 건의 제품·수명주기·설치 정보를 봅니다.',
+  path:['보안관리(Qualys)','자산·구성정보','소프트웨어 관리','행 더블클릭'],
+  items:[
+    [[362,22],'소프트웨어 상세','Qualys CSAM 설치 소프트웨어 정보입니다.'],
+    [[375,129],'소프트웨어','키(자산ID:SW ID), 전체명, 제품명, 제조사, 버전, 마켓 버전, 분류, 구성요소, SW 유형, SW ID.'],
+    [[420,443],'수명주기·라이선스','수명주기, GA, EOL, EOS, 라이선스 분류, 인가.'],
+    [[340,593],'설치','자산ID, 설치일, 최근 사용, 무시·무시 사유, 수집 회차·일시.'],
+    [[800,827],'설치 자산 검색','아래로 내리면 이 소프트웨어가 설치된 자산을 검색하는 영역이 이어집니다.'],
+    [[1500,877],'취소','상세 화면을 닫습니다.'],
+  ],
+  steps:['수명주기와 EOL·EOS 날짜를 확인합니다.','설치 정보의 자산ID로 설치된 서버를 확인합니다.','<span class="btnx">취소</span>로 닫습니다.'],
+  tip:'수명주기가 “알 수 없음”이면 Qualys에 제품 정보가 없는 경우입니다.' },
+
+{ id:'sec-oss', title:'오픈소스 라이브러리', img:'보안관리_자산구성정보_오픈소스라이브러리.png',
+  lead:'설치 소프트웨어 안에 들어 있는 오픈소스 라이브러리·패키지(Qualys SwCA)를 조회합니다.',
+  path:['보안관리(Qualys)','자산·구성정보','오픈소스 라이브러리'],
+  items:[
+    [[570,92],'검색','구성요소명·설치 경로로 검색합니다.'],
+    [[262,140],'목록 제목','Qualys SwCA Components — 설치 SW가 품은 라이브러리·패키지와 건수.'],
+    [[1322,140],'새로고침·컬럼·내려받기','<span class="btnx">새로고침</span>, 컬럼 설정, 목록 내려받기.'],
+    [[900,520],'라이브러리 목록','구성요소명, 버전, 기술(Java·Go 등), 설치 경로, 최초 발견, 최근 발견.'],
+    [[1110,862],'페이지','페이지 이동과 페이지당 건수(50/페이지 등).'],
+  ],
+  steps:['라이브러리 이름(예: log4j)이나 설치 경로로 검색합니다.','버전을 확인해 취약한 버전인지 판단합니다.','행을 더블클릭해 이 라이브러리가 있는 자산을 확인합니다.'],
+  tip:'새 라이브러리 취약점이 공개되면 여기서 구성요소명으로 검색해 영향받는 서버를 바로 찾을 수 있습니다.' },
+
+{ id:'sec-oss-d', title:'라이브러리 상세', img:'보안관리_자산구성정보_오픈소스라이브러리_상세.png',
+  lead:'라이브러리 한 건의 구성요소 정보와, 이 라이브러리가 있는 자산 목록을 봅니다.',
+  path:['보안관리(Qualys)','자산·구성정보','오픈소스 라이브러리','행 더블클릭'],
+  items:[
+    [[362,22],'라이브러리 상세','오픈소스 라이브러리(Qualys SwCA Component) 정보입니다.'],
+    [[372,129],'구성요소','구성요소ID, 자산ID, 구성요소명, 버전, 기술, 설치 경로.'],
+    [[345,443],'수집','최초 발견, 최근 발견, 수집 회차, 수집 일시.'],
+    [[800,641],'자산 검색','자산명·호스트명(DNS)·IP로 아래 자산 목록을 검색합니다.'],
+    [[420,690],'자산 목록','이 라이브러리가 있는 자산 — 자산명, 호스트명, IP, OS, 관리 여부, 중요도, 위험 점수, 센서 최근 갱신, 설치 경로.'],
+    [[1500,877],'취소','상세 화면을 닫습니다.'],
+  ],
+  steps:['구성요소명·버전·설치 경로를 확인합니다.','자산 목록에서 영향받는 서버와 위험 점수를 확인합니다.','<span class="btnx">취소</span>로 닫습니다.'],
+  tip:'위험 점수와 중요도가 높은 자산부터 조치 대상으로 삼습니다.' },
+
+{ id:'sec-eol', title:'EOL/EOS라이선스', img:'보안관리_자산구성정보_EOL_EOS라이선스.png',
+  lead:'설치 소프트웨어를 수명주기(EOL/EOS)와 라이선스 관점으로 봅니다. 지원이 끝난 소프트웨어를 찾는 화면입니다.',
+  path:['보안관리(Qualys)','자산·구성정보','EOL/EOS·라이선스'],
+  items:[
+    [[570,92],'검색','전체명·제조사로 검색합니다.'],
+    [[365,129],'수명주기','EOL/EOS·EOL·EOS·단종·GA·OS 의존·정보 없음·해당 없음·알 수 없음.'],
+    [[365,167],'라이선스','상용·오픈소스.'],
+    [[262,216],'목록 제목','EOL/EOS·라이선스(설치 SW 수명주기)와 건수.'],
+    [[1322,216],'새로고침·컬럼·내려받기','<span class="btnx">새로고침</span>, 컬럼 설정, 목록 내려받기.'],
+    [[900,560],'수명주기 목록','수명주기, EOS, EOL, GA, 전체명, 제조사, 버전, 라이선스, 자산ID. EOS가 오래된 순으로 보입니다.'],
+  ],
+  steps:['수명주기 <b>EOL/EOS</b> 칩을 선택합니다.','라이선스로 상용·오픈소스를 나눠 봅니다.','행을 더블클릭해 소프트웨어 상세와 설치 자산을 확인합니다.'],
+  tip:'소프트웨어 관리와 같은 데이터를 수명주기 중심으로 정리한 화면입니다. 교체·업그레이드 계획을 세울 때 씁니다.' },
+
+{ id:'sec-eol-d', title:'소프트웨어 상세', img:'보안관리_자산구성정보_EOL_EOS라이선스_상세.png',
+  lead:'EOL/EOS 소프트웨어 한 건의 수명주기 날짜와 설치 정보를 봅니다.',
+  path:['보안관리(Qualys)','자산·구성정보','EOL/EOS·라이선스','행 더블클릭'],
+  items:[
+    [[362,22],'소프트웨어 상세','Qualys CSAM 설치 소프트웨어 정보입니다.'],
+    [[375,129],'소프트웨어','전체명, 제품명, 제조사, 버전, 분류, SW 유형 등.'],
+    [[420,443],'수명주기·라이선스','<b>EOL/EOS</b> 상태와 GA·EOL·EOS 날짜, 라이선스 분류(예: 오픈소스).'],
+    [[340,593],'설치','자산ID(설치된 서버), 무시 여부, 수집 회차·일시.'],
+    [[1500,877],'취소','상세 화면을 닫습니다.'],
+  ],
+  steps:['EOS 날짜로 지원 종료 시점을 확인합니다.','자산ID로 설치된 서버를 확인하고 교체·업그레이드를 계획합니다.'],
+  tip:'교체가 어려운 경우 무시 처리하고 무시 사유를 남겨 관리 이력을 남깁니다.' },
+
+{ id:'sec-qvs', title:'취약점 기준', img:'보안관리_취약점관리_취약점기준.png',
+  lead:'취약점(CVE)별로 QVS·EPSS·CVSS 점수와 KEV 여부를 조회합니다. 어떤 취약점부터 조치할지 정하는 화면입니다.',
+  path:['보안관리(Qualys)','취약점 관리','취약점 기준'],
+  items:[
+    [[570,92],'검색','CVE·위협 행위자·악성코드로 검색합니다.'],
+    [[365,129],'KEV','<span class="chip">예</span><span class="chip">아니오</span> — 실제 악용이 확인된 취약점(KEV)만 볼 수 있습니다.'],
+    [[262,178],'목록 제목','취약점 기준(CVE·QVS/EPSS)과 건수.'],
+    [[1322,178],'새로고침·컬럼·내려받기','<span class="btnx">새로고침</span>, 컬럼 설정, 목록 내려받기.'],
+    [[900,520],'취약점 목록','CVE, QVS, EPSS, CVSS, CVSS 버전, KEV, KEV 등재일, KEV 조치 기한, 익스플로잇 성숙도, RTI.'],
+    [[1110,862],'페이지','페이지 이동과 페이지당 건수.'],
+  ],
+  steps:['KEV <b>예</b>를 선택해 실제 악용 중인 취약점을 먼저 봅니다.','QVS·EPSS가 높은 순으로 정렬해 우선순위를 정합니다.','행을 더블클릭해 CVE 상세를 확인합니다.'],
+  tip:'우선순위는 보통 <b>KEV 여부 → QVS → EPSS</b> 순으로 봅니다.' },
+
+{ id:'sec-qvs-d', title:'CVE 상세', img:'보안관리_취약점관리_취약점기준_상세.png',
+  lead:'CVE 한 건의 점수와 위협 정보를 봅니다.',
+  path:['보안관리(Qualys)','취약점 관리','취약점 기준','행 더블클릭'],
+  items:[
+    [[378,22],'CVE 상세(QVS)','Qualys QVS/EPSS 정보입니다.'],
+    [[372,129],'식별·점수','CVE, ID 유형, QVS, EPSS, CVSS, CVSS 버전, CVSS 벡터, QVS 변경일, NVD 공개일.'],
+    [[372,388],'위협 정보','KEV 여부·등재일·조치 기한, 익스플로잇 성숙도, RTI, 트렌딩 일자, 위협 행위자, 악성코드.'],
+    [[420,731],'수집','수집 회차와 수집 일시.'],
+    [[1500,877],'취소','상세 화면을 닫습니다.'],
+  ],
+  steps:['점수(QVS·EPSS·CVSS)로 위험도를 확인합니다.','KEV 조치 기한과 익스플로잇 성숙도(예: weaponized)를 확인합니다.','<span class="btnx">취소</span>로 닫습니다.'],
+  tip:'익스플로잇 성숙도가 <b>weaponized</b>면 공격 도구가 이미 나와 있다는 뜻이므로 우선 조치합니다.' },
+
+{ id:'sec-det', title:'자산 기준', img:'보안관리_취약점관리_자산기준.png',
+  lead:'자산(호스트)별로 탐지된 취약점을 조회합니다. 어느 서버를 먼저 조치할지 보는 화면입니다.',
+  path:['보안관리(Qualys)','취약점 관리','자산 기준'],
+  items:[
+    [[570,92],'검색','IP·DNS로 검색합니다.'],
+    [[365,129],'상태','<span class="chip">신규</span><span class="chip">활성</span><span class="chip">재발</span><span class="chip">조치됨</span>.'],
+    [[365,167],'심각도','5 긴급 · 4 심각 · 3 중요 · 2 보통 · 1 낮음.'],
+    [[365,205],'QDS','치명·높음·보통·낮음(Qualys 탐지 점수 등급).'],
+    [[262,254],'목록 제목','자산 기준(호스트 탐지)과 건수.'],
+    [[900,292],'목록 컬럼','IP, DNS, 호스트ID, QID, 탐지 유형, 심각도, 상태, QDS, QDS 심각도, 최초·최근 발견.'],
+    [[888,520],'목록','조건에 맞는 탐지 결과가 표시됩니다.'],
+  ],
+  steps:['상태 <b>활성</b>·<b>재발</b>과 심각도 <b>5·4</b>로 좁힙니다.','QDS 치명·높음 건을 먼저 확인합니다.','조치 후 다음 수집에서 상태가 <b>조치됨</b>으로 바뀌었는지 확인합니다.'],
+  tip:'예시 환경에는 VM 탐지 데이터가 수집되지 않아 목록이 비어 있습니다.' }
+];
+
+/* ---------------- 기능(목차) ↔ 페이지 묶음 ----------------
+   목차는 기능 단위. 기능 안에 화면이 2장 이상이면 ‹ › 버튼 / ←→ 키로 넘긴다. */
+const byId = Object.fromEntries(P.map(p=>[p.id,p]));
+const F = [
+  { no:'',    name:'자산구성 개요',        lv:0, pages:['overview'], grp:true, ch:'자산구성' },
+  { no:'1',   name:'대시보드',             lv:1, pages:['dash'] },
+  { no:'2',   name:'자산구성조회',         lv:1, pages:['view','view-asset-d','view-conf-d'] },
+  { no:'3',   name:'자산구성관리',         lv:1, pages:['manage'] },
+  { no:'3.1', name:'신규도입',             lv:2, pages:['new','new-reg','new-d'] },
+  { no:'3.2', name:'변경관리',             lv:2, pages:['chg','chg-d'] },
+  { no:'3.3', name:'실사관리',             lv:2, pages:['aud','aud-d'] },
+  { no:'3.4', name:'점검관리',             lv:2, pages:['insp','insp-d'] },
+  { no:'4',   name:'점검계획',             lv:1, pages:['plan','plan-reg','plan-d'] },
+  { no:'5',   name:'자산구성동기화',       lv:1, pages:[], head:true },
+  { no:'5.1', name:'NOVA SV 동기화',       lv:2, pages:['sync','sync-d'] },
+  { no:'5.2', name:'NOVA SV 동기화이력',   lv:2, pages:['sync-h'] },
+  { no:'5.3', name:'QUALYS SV 동기화',     lv:2, pages:['sync-q'] },
+  { no:'5.4', name:'QUALYS SV 동기화이력', lv:2, pages:['sync-qh'] },
+  /* 보안관리 */
+  { no:'',    name:'보안관리 개요',        lv:0, pages:['sec-ov'], grp:true, ch:'보안관리' },
+  { no:'1',   name:'통합대시보드',         lv:1, pages:['sec-dash'] },
+  { no:'2',   name:'자산구성정보',         lv:1, pages:[], head:true },
+  { no:'2.1', name:'자산대장',             lv:2, pages:['sec-asset','sec-asset-d'] },
+  { no:'2.2', name:'미식별자산',           lv:2, pages:['sec-unid'] },
+  { no:'2.3', name:'소프트웨어관리',       lv:2, pages:['sec-sw','sec-sw-d'] },
+  { no:'2.4', name:'오픈소스 라이브러리',  lv:2, pages:['sec-oss','sec-oss-d'] },
+  { no:'2.5', name:'EOL/EOS라이선스',      lv:2, pages:['sec-eol','sec-eol-d'] },
+  { no:'3',   name:'취약점관리',           lv:1, pages:[], head:true },
+  { no:'3.1', name:'취약점 기준',          lv:2, pages:['sec-qvs','sec-qvs-d'] },
+  { no:'3.2', name:'자산 기준',            lv:2, pages:['sec-det'] },
+];
+/* 각 기능이 속한 장 */
+let _ch = ''; F.forEach(f=>{ if(f.grp) _ch = f.ch; f.chap = _ch; });
+const tabLabel = (f,k) => k===0 ? (f.pages.length>1 ? '목록' : f.name) : byId[f.pages[k]].title;
+
+const main = document.getElementById('main'), toc = document.getElementById('toc');
+
+function shotHtml(p, f, k){
+  const mks = p.items.map((it,i)=>`<span class="mk" style="left:${it[0][0]/16}%;top:${it[0][1]/9}%">${i+1}</span>`).join('');
+  const n = f.pages.length;
+  const arrows = n>1 ? `<button class="side prev" data-k="${k-1}" ${k===0?'disabled':''} aria-label="이전 화면">‹</button>
+      <button class="side next" data-k="${k+1}" ${k===n-1?'disabled':''} aria-label="다음 화면">›</button>` : '';
+  return `<div><div class="shot"><img src="${IMG}${encodeURI(p.img)}" alt="${p.title} 화면">${mks}${arrows}</div>
+    <div class="cap">${p.title} 화면 · 번호는 오른쪽 설명과 대응합니다.</div></div>`;
+}
+function descHtml(p){
+  return `<div class="desc">
+    <section><h3>1. 접근 경로</h3><div class="path">${p.path.join(' &gt; ')}</div></section>
+    <section><h3>2. 화면 구성</h3><ol class="items">${p.items.map((it,i)=>`<li><span class="n">${i+1}</span><span><b>${it[1]}</b> — ${it[2]}</span></li>`).join('')}</ol></section>
+    <section><h3>3. 사용 절차</h3><ol class="steps">${p.steps.map(s=>`<li>${s}</li>`).join('')}</ol></section>
+    ${p.tip?`<div class="tip"><b>참고</b> ${p.tip}</div>`:''}
+  </div>`;
+}
+function secOverviewHtml(){
+  return `<div class="ov-left">
+      <div class="ov-card"><h4>데이터 흐름</h4>
+        <div class="flow"><span>Qualys 수집</span><i>→</i><span>연동관리(Qualys 수집 데이터)</span><i>→</i><span class="cur">보안관리 화면</span><i>→</i><span>조치(자산구성·요청)</span></div>
+        <div class="ov-note">각 화면 제목 아래에 Qualys 연계 기준일이 표시됩니다. 화면 값은 마지막 수집 시점 기준입니다.</div></div>
+      <div class="ov-card"><h4>업무 흐름</h4>
+        <table class="mt">
+          <tr><th>업무</th><th>흐름</th><th>메뉴</th></tr>
+          <tr><td>현황 파악</td><td>위험 지표(EOL/EOS·KEV·미식별) 확인</td><td>통합대시보드</td></tr>
+          <tr><td>자산 식별</td><td>관리 자산 확인 → 미식별 자산 실체 확인·분류</td><td>자산대장 · 미식별자산</td></tr>
+          <tr><td>SW 수명주기</td><td>EOL/EOS 소프트웨어 → 설치 자산 → 교체 계획</td><td>소프트웨어관리 · EOL/EOS</td></tr>
+          <tr><td>오픈소스</td><td>라이브러리 검색 → 영향 자산 확인</td><td>오픈소스 라이브러리</td></tr>
+          <tr><td>취약점 조치</td><td>KEV → QVS·EPSS 순 우선순위 → 자산별 탐지 확인</td><td>취약점 기준 · 자산 기준</td></tr>
+        </table></div>
+    </div>
+    <div class="desc">
+      <section><h3>주요 용어</h3>
+        <table class="mt">
+          <tr><th>용어</th><th>뜻</th></tr>
+          <tr><td>관리 / 발견 자산</td><td>관리 대상으로 지정된 자산 / Qualys가 찾았지만 미관리인 자산</td></tr>
+          <tr><td>미식별</td><td>OS나 장비 종류를 판별하지 못한 자산</td></tr>
+          <tr><td>EOL / EOS</td><td>제품 수명 종료 / 기술지원 종료</td></tr>
+          <tr><td>KEV</td><td>실제 악용이 확인된 취약점 목록(CISA)</td></tr>
+          <tr><td>QVS</td><td>Qualys 취약점 점수(0~100)</td></tr>
+          <tr><td>EPSS</td><td>향후 악용될 확률 예측 점수(0~1)</td></tr>
+          <tr><td>CVSS</td><td>취약점 심각도 표준 점수(0~10)</td></tr>
+          <tr><td>QDS</td><td>Qualys 탐지 점수(자산별 탐지 위험도)</td></tr>
+        </table></section>
+      <div class="tip"><b>참고</b> 보안관리 화면은 수집 데이터를 조회하는 화면입니다. 실제 조치(자산 등록·변경, 패치 요청)는 자산구성·요청관리에서 진행합니다.</div>
+    </div>`;
+}
+function overviewHtml(){
+  return `<div class="ov-left">
+      <div class="ov-card"><h4>자산·구성 수명주기</h4>
+        <div class="flow"><span>계획</span><i>→</i><span>입고</span><i>→</i><span class="cur">운영</span><i>→</i><span>보관</span><i>→</i><span>반납/폐기대기</span><i>→</i><span>폐기</span></div>
+        <div class="ov-note">자산 상세·구성 상세 화면 위쪽에 현재 단계가 표시됩니다.</div></div>
+      <div class="ov-card"><h4>업무 흐름</h4>
+        <table class="mt">
+          <tr><th>업무</th><th>흐름</th><th>메뉴</th></tr>
+          <tr><td>도입</td><td>작업 등록 → 자산 등록 → 승인 → 입고완료 → 작업 종료</td><td>신규도입</td></tr>
+          <tr><td>변경·폐기</td><td>작업 등록 → 대상 자산 담기 → 변경 작성 → 승인 → 변경완료</td><td>변경관리</td></tr>
+          <tr><td>정합성 확인</td><td>실사결과 입력 → 불일치·미확인 건은 변경관리로 연계</td><td>실사관리</td></tr>
+          <tr><td>정기 점검</td><td>점검계획(대상·주기·점검표) → 회차별 점검 작업 → 수행·판정</td><td>점검계획 · 점검관리</td></tr>
+          <tr><td>자동 수집</td><td>수집값과 원장 비교 → 연결·동기화로 원장 반영</td><td>자산구성동기화</td></tr>
+          <tr><td>조회</td><td>현황 확인 → 목록 검색 → 자산·구성 상세</td><td>대시보드 · 자산구성조회</td></tr>
+        </table></div>
+    </div>
+    <div class="desc">
+      <section><h3>메뉴 구성</h3>
+        <table class="mt">
+          <tr><th>메뉴</th><th>용도</th></tr>
+          <tr><td>대시보드</td><td>보유·상태·분류 현황</td></tr>
+          <tr><td>자산구성조회</td><td>자산·구성 목록과 상세 조회</td></tr>
+          <tr><td>자산구성관리</td><td>신규도입·변경관리·실사관리·점검관리 작업</td></tr>
+          <tr><td>점검계획</td><td>연간 점검 계획과 회차</td></tr>
+          <tr><td>자산구성동기화</td><td>NOVA·QUALYS 수집 데이터 대조·반영</td></tr>
+        </table></section>
+      <section><h3>화면 공통 사용법</h3><ol class="steps">
+        <li>목록 위 <b>칩</b>은 상태별 필터이고, 숫자는 건수입니다.</li>
+        <li>목록 행을 <b>더블클릭</b>하면 상세 화면이 열립니다.</li>
+        <li>목록 오른쪽 위 아이콘으로 <b>컬럼 설정</b>과 <b>내려받기</b>를 합니다.</li>
+        <li>필수 입력 항목은 <b style="color:var(--mark)">*</b>로 표시됩니다.</li>
+      </ol></section>
+      <div class="tip"><b>참고</b> 모든 등록·변경은 <b>작업</b> 단위로 기록되어, 누가 언제 무엇을 바꿨는지 상세 화면의 이력 탭에서 추적할 수 있습니다.</div>
+    </div>`;
+}
+function subnavHtml(f, k){
+  if(f.pages.length<2) return '';
+  return `<div class="subnav">
+    <button class="arr" data-k="${k-1}" ${k===0?'disabled':''} aria-label="이전 화면">‹</button>
+    ${f.pages.map((id,i)=>`<button class="tab${i===k?' on':''}" data-k="${i}">${i+1}. ${tabLabel(f,i)}</button>`).join('')}
+    <button class="arr" data-k="${k+1}" ${k===f.pages.length-1?'disabled':''} aria-label="다음 화면">›</button>
+    <span class="cnt">${k+1} / ${f.pages.length}</span>
+  </div>`;
+}
+
+/* 인쇄 전용: 겉표지·장 간지 (화면에는 보이지 않음) */
+const CH_DESC = { '자산구성':'IT 자산과 구성을 등록부터 폐기까지 관리하는 메뉴', '보안관리':'Qualys 수집 데이터로 자산·소프트웨어·취약점 위험을 확인하는 메뉴' };
+const chapters = F.filter(f=>f.grp).map(f=>f.ch);
+const firstPn = {}, chRange = {};
+{ let n = 1;                                   // 1 = 겉표지
+  F.forEach((f,fi)=>{
+    if(f.grp) n++;                             // 장 간지
+    if(f.pages.length){ firstPn[fi] = n+1; n += f.pages.length; }
+    (chRange[f.chap] ||= [n, n])[1] = n;
+  });
+  F.forEach((f,fi)=>{ if(f.head) firstPn[fi] = firstPn[fi+1]; });
+  chapters.forEach(c=>{ const fi=F.findIndex(f=>f.grp&&f.ch===c); chRange[c] = [firstPn[fi]-1, chRange[c][1]]; });
+}
+function coverHtml(){
+  return `<article class="page print-only pcover" data-id="cover">
+    <div class="pc-band"></div>
+    <div class="pc-main">
+      <div class="pc-k">USER MANUAL</div>
+      <h1>ITAM 사용자 매뉴얼</h1>
+      <p class="pc-sub">Polestar ITG · ${chapters.join(' · ')}</p>
+      <div class="pc-toc">${chapters.map((c,i)=>`<div><span class="pc-no">${String(i+1).padStart(2,'0')}</span><b>${c}</b><span class="pc-dot"></span><span class="pc-pg">${chRange[c][0]}</span></div>`).join('')}</div>
+    </div>
+    <div class="pc-meta"><div><b>대상 시스템</b>Polestar ITG</div><div><b>작성일</b>2026. 11.</div><div><b>버전</b>v1.0</div><img class="pc-logo" src="img/NKIA%20logo.png" alt="Nkia"></div>
+  </article>`;
+}
+function dividerHtml(c){
+  const i = chapters.indexOf(c);
+  const items = F.map((f,fi)=>[f,fi]).filter(([f])=>f.chap===c && !f.grp);
+  return `<article class="page print-only pdiv" data-id="div-${i}">
+    <div class="pd-left"><div class="pd-no">${String(i+1).padStart(2,'0')}</div><h1>${c}</h1><p>${CH_DESC[c]||''}</p></div>
+    <div class="pd-right"><h4>이 장의 구성</h4>
+      <div class="pd-row l0"><span>${c} 개요</span><span class="pc-dot"></span><span>${firstPn[F.findIndex(f=>f.grp&&f.ch===c)]}</span></div>
+      ${items.map(([f,fi])=>`<div class="pd-row l${f.lv}"><span>${f.name}</span><span class="pc-dot"></span><span>${firstPn[fi]}</span></div>`).join('')}
+    </div>
+  </article>`;
+}
+
+let html = coverHtml(), pn = 1;
+F.forEach((f,fi)=>{
+  if(f.grp){ html += dividerHtml(f.ch); pn++; }
+  f.pages.forEach((id,k)=>{
+    const p = byId[id]; pn++;
+    html += `<article class="page" data-f="${fi}" data-k="${k}" data-pn="${pn}" data-id="${id}"${PF[id]?` style="--pf:${PF[id]}pt"`:''}>
+      <div class="ttl"><h1>${f.name}</h1>${subnavHtml(f,k)}</div>
+      <p class="lead">${p.lead}</p>
+      <div class="body">${p.type==='overview' ? (p.ov==='sec' ? secOverviewHtml() : overviewHtml()) : shotHtml(p,f,k)+descHtml(p)}</div>
+    </article>`;
+  });
+});
+main.innerHTML = html;
+
+/* 목차 (기능 단위) */
+let t = `<h6>목차</h6>`;
+F.forEach((f,fi)=>{
+  if(f.grp){ t += `<a role="button" tabindex="0" class="grp-link" data-fi="${fi}" title="${f.ch} 개요">${f.ch} <span class="tag">개요</span></a>`; return; }
+  const key = (f.name+' '+f.pages.map(id=>{const p=byId[id];return p.title+' '+p.lead+' '+p.items.map(x=>x[1]+' '+x[2]).join(' ')}).join(' ')).replace(/<[^>]+>/g,'').replace(/"/g,'');
+  t += `<a role="button" tabindex="0" class="l${f.lv}" data-fi="${fi}" data-key="${key}">${f.name}</a>`;
+});
+toc.innerHTML = t;
+
+/* 이동: 목차 = 기능 선택, ‹ › / ←→ = 기능 안 화면 넘기기 */
+let curF = 0, curK = 0;
+function show(fi, k){
+  if(F[fi].head) fi = fi+1;               // '5. 자산구성동기화' → 5.1
+  const n = F[fi].pages.length;
+  k = Math.max(0, Math.min(n-1, k||0)); curF = fi; curK = k;
+  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('on', +el.dataset.f===fi && +el.dataset.k===k));
+  document.querySelectorAll('.toc a').forEach(a=>a.classList.toggle('on', +a.dataset.fi===fi));
+  main.scrollTop = 0;
+  document.getElementById('chap').textContent = F[fi].chap;
+}
+toc.addEventListener('click', e=>{ const a=e.target.closest('a[data-fi]'); if(!a)return; e.preventDefault(); show(+a.dataset.fi, 0); });
+toc.addEventListener('keydown', e=>{ const a=e.target.closest('a[data-fi]'); if(a && e.key==='Enter') show(+a.dataset.fi, 0); });
+main.addEventListener('click', e=>{ const b=e.target.closest('button[data-k]'); if(b && !b.disabled) show(curF, +b.dataset.k); });
+document.addEventListener('keydown', e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowRight') { e.preventDefault(); show(curF, curK+1); }
+  if(e.key==='ArrowLeft')  { e.preventDefault(); show(curF, curK-1); }
+  if(e.key==='ArrowDown' || e.key==='ArrowUp'){            // 목차(메뉴) 위아래 이동
+    e.preventDefault();
+    const list = [...toc.querySelectorAll('a[data-fi]:not(.hide)')].map(a=>+a.dataset.fi).filter(fi=>!F[fi].head);
+    const i = list.indexOf(curF), j = i + (e.key==='ArrowDown' ? 1 : -1);
+    if(i < 0){ if(list.length) show(list[0], 0); }
+    else if(j >= 0 && j < list.length) show(list[j], 0);
+    const on = toc.querySelector('a.on'); if(on) on.scrollIntoView({block:'nearest'});
+  }
+});
+show(F.findIndex(f=>f.grp && f.ch==='자산구성'), 0);
+
+/* 검색 */
+document.getElementById('q').addEventListener('input', e=>{
+  const q = e.target.value.trim().toLowerCase();
+  toc.querySelectorAll('a[data-key]').forEach(a=>a.classList.toggle('hide', !!q && !a.dataset.key.toLowerCase().includes(q)));
+});
+</script>
+</body>
+</html>
