@@ -23,7 +23,8 @@ button{font:inherit;cursor:pointer}
 .hint h5{margin:0 0 6px;font-size:13.5px;color:var(--ink)}
 .hint ul{margin:0;padding-left:16px}
 .hint li{margin:3px 0;line-height:1.55}
-.hint kbd{display:inline-block;min-width:18px;text-align:center;font:11px/1.5 inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--line2);padding:0 3px;margin:0 1px;color:var(--ink)}
+.hint kbd{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;box-sizing:border-box;vertical-align:-6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--line2);margin:0 1px;color:var(--ink)}
+.hint kbd svg{width:14px;height:14px;fill:currentColor;display:block}
 .hint-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;background:none;border-radius:6px;font-size:18px;line-height:1;color:var(--muted);cursor:pointer}
 .hint-x:hover{background:var(--line2);color:var(--ink)}
 @keyframes hintIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -223,8 +224,8 @@ table.mt td:nth-child(3){color:var(--accent-ink);white-space:nowrap}
     <button class="hint-x" type="button" aria-label="닫기" onclick="document.getElementById('hint').remove()">×</button>
     <h5>사용 안내</h5>
     <ul>
-      <li>키보드 방향키(<kbd>▲</kbd><kbd>▼</kbd>)로 메뉴를 이동할 수 있습니다.</li>
-      <li>키보드 방향키(<kbd>◀</kbd><kbd>▶</kbd>)로 페이지를 이동할 수 있습니다.</li>
+      <li>키보드 방향키(<kbd aria-label="위"><svg viewBox="0 0 10 10" style="transform:rotate(0deg)"><path d="M5 1.5 9 8.5H1z"/></svg></kbd><kbd aria-label="아래"><svg viewBox="0 0 10 10" style="transform:rotate(180deg)"><path d="M5 1.5 9 8.5H1z"/></svg></kbd>)로 메뉴를 이동할 수 있습니다.</li>
+      <li>키보드 방향키(<kbd aria-label="왼쪽"><svg viewBox="0 0 10 10" style="transform:rotate(270deg)"><path d="M5 1.5 9 8.5H1z"/></svg></kbd><kbd aria-label="오른쪽"><svg viewBox="0 0 10 10" style="transform:rotate(90deg)"><path d="M5 1.5 9 8.5H1z"/></svg></kbd>)로 페이지를 이동할 수 있습니다.</li>
     </ul>
   </div>
 </div>
@@ -570,10 +571,10 @@ const P = [
 
 /* ======================= 보안관리(Qualys) ======================= */
 { id:'sec-ov', type:'overview', ov:'sec', title:'보안관리 개요', items:[],
-  lead:'보안관리 메뉴는 Qualys에서 수집한 자산·소프트웨어·오픈소스·취약점 정보를 한곳에서 보고, 위험한 자산과 취약점을 찾아 조치 우선순위를 정하는 화면입니다.' },
+  lead:'보안관리 메뉴는 NKIA NOVA모듈 또는 Qualys에서 수집한 자산·소프트웨어·오픈소스·취약점 정보를 한곳에서 보고, 위험한 자산과 취약점을 찾아 조치 우선순위를 정하는 화면입니다.' },
 
 { id:'sec-dash', title:'통합대시보드', img:'보안관리_통합대시보드.png',
-  lead:'Qualys 연계 현황(자산·소프트웨어 EOL/EOS·오픈소스 라이브러리·KEV 취약점)을 한 화면에서 봅니다.',
+  lead:'자산관점에서 취약점 현황(자산·소프트웨어 EOL/EOS·오픈소스 라이브러리·KEV 취약점)을 한 화면에서 봅니다.',
   path:['보안관리(Qualys)','통합 대시보드'],
   items:[
     [[830,87],'화면 제목','<b>Qualys 통합 대시보드</b> — 자산, 소프트웨어 EOL/EOS, 오픈소스 라이브러리, 취약점(KEV·QVS) 현황입니다.'],
@@ -588,7 +589,7 @@ const P = [
   tip:'화면 값은 마지막 Qualys 수집 시점 기준입니다. 화면 제목 아래에 연계 기준일이 표시됩니다.' },
 
 { id:'sec-asset', title:'자산대장', img:'보안관리_자산구성정보_자산대장.png',
-  lead:'Qualys가 수집한 자산 중 관리 대상 자산을 조회합니다. OS·출처·수명주기 조건으로 위험 자산을 추려 봅니다.',
+  lead:'수집한 자산 중 관리 대상 자산을 조회합니다. OS·출처·수명주기 조건으로 위험 자산을 추려 봅니다.',
   path:['보안관리(Qualys)','자산·구성정보','자산 대장'],
   items:[
     [[570,92],'검색','자산명·IP·DNS 등으로 검색합니다.'],
@@ -617,7 +618,7 @@ const P = [
   tip:'미식별 자산을 더블클릭해도 같은 형식의 자산 상세가 열립니다.' },
 
 { id:'sec-unid', title:'미식별자산', img:'보안관리_자산구성정보_미식별자산.png',
-  lead:'Qualys가 운영체제나 장비 종류를 판별하지 못한 자산을 모아 봅니다. 실체를 확인해 분류해야 할 대상입니다.',
+  lead:'운영체제나 장비 종류를 판별하지 못한 자산을 모아 봅니다. 실체를 확인해 분류해야 할 대상입니다.',
   path:['보안관리(Qualys)','자산·구성정보','미식별 자산'],
   items:[
     [[570,92],'검색','자산명·IP·DNS 등으로 검색합니다.'],
@@ -811,7 +812,7 @@ function descHtml(p){
 function secOverviewHtml(){
   return `<div class="ov-left">
       <div class="ov-card"><h4>데이터 흐름</h4>
-        <div class="flow"><span>Qualys 수집</span><i>→</i><span>연동관리(Qualys 수집 데이터)</span><i>→</i><span class="cur">보안관리 화면</span><i>→</i><span>조치(자산구성·요청)</span></div>
+        <div class="flow"><span>수집</span><i>→</i><span>연동관리(수집 데이터)</span><i>→</i><span class="cur">보안관리 화면</span><i>→</i><span>조치(자산구성·요청)</span></div>
         <div class="ov-note">각 화면 제목 아래에 Qualys 연계 기준일이 표시됩니다. 화면 값은 마지막 수집 시점 기준입니다.</div></div>
       <div class="ov-card"><h4>업무 흐름</h4>
         <table class="mt">
